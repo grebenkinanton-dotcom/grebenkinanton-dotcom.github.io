@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Часы-тренажёр</title>
+<meta name="description" content="Часы-тренажёр для детей: двигай стрелки пальцем и учись узнавать время.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+  :root{
+    --bg:#fff7e8; --ink:#2c2a3a; --muted:#7a7488;
+    --hour:#e5484d; --minute:#2f6fd6; --rim:#ffb547; --face:#ffffff;
+    --good:#2fa66a; --bad:#e5484d; --card:#ffffff;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);
+    font:600 18px/1.35 "Nunito","Trebuchet MS",system-ui,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    display:flex;flex-direction:column;align-items:center;
+    padding:max(12px,env(safe-area-inset-top)) 12px 24px}
+  h1{font-weight:900;font-size:1.6rem;margin:4px 0 10px;letter-spacing:.01em}
+  h1 .h{color:var(--hour)} h1 .m{color:var(--minute)}
+
+  .tabs{display:flex;gap:6px;background:#fbe7c4;padding:5px;border-radius:999px;flex-wrap:wrap;justify-content:center}
+  .tabs button{border:0;background:transparent;font:inherit;font-weight:800;color:var(--ink);white-space:nowrap;
+    padding:9px 13px;border-radius:999px;cursor:pointer;font-size:.95rem}
+  .tabs button[aria-selected="true"]{background:#fff;box-shadow:0 2px 0 #e9c98f}
+
+  .levels{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap;justify-content:center}
+  .levels button{border:2px solid #f0d6a8;background:#fff;font:inherit;font-size:.9rem;font-weight:800;
+    color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+  .levels button[aria-pressed="true"]{border-color:var(--rim);color:var(--ink);background:#fff3d6}
+
+  .stage{width:min(92vw,460px);margin-top:12px;position:relative}
+  svg#clock{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+  .hand{cursor:grab}
+  .dragging .hand{cursor:grabbing}
+  .hand-hit{stroke:transparent;stroke-linecap:round;pointer-events:stroke}
+  .num-h{font:900 34px "Nunito",sans-serif;fill:var(--ink)}
+  .num-m{font:800 15px "Nunito",sans-serif;fill:var(--minute)}
+  .lock .hand{cursor:default}
+
+  .panel{width:min(92vw,460px);background:var(--card);border-radius:22px;padding:14px 16px;
+    box-shadow:0 3px 0 #f0dcb6;margin-top:10px;text-align:center}
+  .digital{font-weight:900;font-size:2.6rem;letter-spacing:.03em;line-height:1.1}
+  .digital .hh{color:var(--hour)} .digital .mm{color:var(--minute)}
+  .words{font-size:1.15rem;margin-top:4px}
+  .words2{font-size:.95rem;color:var(--muted)}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .btn{border:0;font:inherit;font-weight:800;font-size:1rem;padding:11px 18px;border-radius:16px;cursor:pointer;
+    background:#f3efe6;color:var(--ink);box-shadow:0 3px 0 #ddd5c4}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #ddd5c4}
+  .btn.primary{background:var(--rim);box-shadow:0 3px 0 #d98f1f}
+  .btn.primary:active{box-shadow:0 1px 0 #d98f1f}
+  .task{font-size:1.1rem}
+  .task .target{display:block;font-weight:900;font-size:2.4rem;margin-top:2px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .opts .btn{font-size:1.6rem;padding:14px 8px}
+  .opts .btn.right{background:#c9f0d9;box-shadow:0 3px 0 #8fd3ad}
+  .opts .btn.wrong{background:#ffd5d5;box-shadow:0 3px 0 #f0a3a3}
+  .msg{min-height:1.4em;margin-top:8px;font-weight:800}
+  .msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
+  .toggles{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:.92rem;color:var(--muted)}
+  .toggles label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .toggles input{width:20px;height:20px;accent-color:var(--rim)}
+  .score{font-weight:900;font-size:1.05rem;margin-top:6px}
+  .hidden{display:none!important}
+  .legend{font-size:.9rem;color:var(--muted);margin-top:6px}
+  .legend b.h{color:var(--hour)} .legend b.m{color:var(--minute)}
+
+  .burst{position:fixed;pointer-events:none;font-size:28px;z-index:9;animation:fly 1.1s ease-out forwards}
+  @keyframes fly{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(160deg)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+  .wiggle{animation:wiggle .35s 2}
+</style>
+</head>
+<body>
+<h1>Учимся узнавать <span class="h">вре</span><span class="m">мя</span></h1>
+
+<div class="tabs" role="tablist">
+  <button role="tab" data-mode="free" aria-selected="true">Играть</button>
+  <button role="tab" data-mode="set" aria-selected="false">Поставь время</button>
+  <button role="tab" data-mode="read" aria-selected="false">Который час?</button>
+</div>
+
+<div class="levels" id="levels">
+  <button data-level="0" aria-pressed="false">Ровно</button>
+  <button data-level="1" aria-pressed="false">Половины</button>
+  <button data-level="2" aria-pressed="false">Четверти</button>
+  <button data-level="3" aria-pressed="true">По 5 минут</button>
+  <button data-level="4" aria-pressed="false">Любые</button>
+</div>
+
+<div class="stage" id="stage">
+<svg id="clock" viewBox="-230 -230 460 460" aria-label="Часы со стрелками">
+  <defs>
+    <filter id="sh" filterUnits="userSpaceOnUse" x="-230" y="-230" width="460" height="460">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <circle r="222" fill="#fff" opacity=".6"/>
+  <circle r="190" fill="var(--rim)"/>
+  <circle r="178" fill="var(--face)"/>
+  <path id="sector" fill="var(--minute)" opacity=".13"/>
+  <g id="ticks"></g>
+  <g id="hourNums"></g>
+  <g id="minNums"></g>
+
+  <g id="hourHand" class="hand" data-hand="h" filter="url(#sh)">
+    <line x1="0" y1="18" x2="0" y2="-92" stroke="var(--hour)" stroke-width="15" stroke-linecap="round"/>
+    <line class="hand-hit" x1="0" y1="0" x2="0" y2="-100" stroke-width="46"/>
+  </g>
+  <g id="minHand" class="hand" data-hand="m" filter="url(#sh)">
+    <line x1="0" y1="24" x2="0" y2="-150" stroke="var(--minute)" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="0" cy="-150" r="6" fill="var(--minute)"/>
+    <line class="hand-hit" x1="0" y1="-60" x2="0" y2="-165" stroke-width="40"/>
+  </g>
+  <circle r="12" fill="var(--ink)"/>
+  <circle r="4" fill="#fff"/>
+</svg>
+</div>
+
+<!-- Free mode -->
+<div class="panel" id="panelFree">
+  <div class="digital" id="digital"></div>
+  <div class="words" id="words"></div>
+  <div class="words2" id="words2"></div>
+  <div class="row">
+    <button class="btn" id="btnSay">🔊 Скажи</button>
+    <button class="btn" id="btnNow">Сейчас</button>
+    <button class="btn" id="btnRand">Случайно</button>
+  </div>
+  <div class="legend"><b class="h">Красная</b> короткая стрелка — часы, <b class="m">синяя</b> длинная — минуты</div>
+</div>
+
+<!-- Set-the-time mode -->
+<div class="panel hidden" id="panelSet">
+  <div class="task">Поставь стрелки на<span class="target" id="setTarget"></span><span class="words2" id="setTargetWords"></span></div>
+  <div class="row">
+    <button class="btn" id="btnSaySet">🔊</button>
+    <button class="btn primary" id="btnCheck">Проверить</button>
+    <button class="btn" id="btnNextSet">Другое</button>
+  </div>
+  <div class="msg" id="msgSet"></div>
+  <div class="score" id="scoreSet"></div>
+</div>
+
+<!-- Read-the-time mode -->
+<div class="panel hidden" id="panelRead">
+  <div class="task">Сколько времени показывают часы?</div>
+  <div class="opts" id="opts"></div>
+  <div class="msg" id="msgRead"></div>
+  <div class="row"><button class="btn primary hidden" id="btnNextRead">Дальше →</button></div>
+  <div class="score" id="scoreRead"></div>
+</div>
+
+<div class="toggles">
+  <label><input type="checkbox" id="tMin" checked> Минуты по краю</label>
+  <label><input type="checkbox" id="tSector" checked> Закрашивать минуты</label>
+  <label><input type="checkbox" id="tSound" checked> Звук</label>
+</div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById(id);
+  const svg = $('clock');
+
+  // ---------- Face ----------
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent && parent.appendChild(e);
+    return e;
+  };
+  const polar = (deg, r) => [Math.sin(deg*Math.PI/180)*r, -Math.cos(deg*Math.PI/180)*r];
+  for (let i = 0; i < 60; i++) {
+    const big = i % 5 === 0;
+    const [x1,y1] = polar(i*6, big ? 160 : 168), [x2,y2] = polar(i*6, 176);
+    el('line', {x1,y1,x2,y2, stroke: big ? '#2c2a3a' : '#b9b3c4', 'stroke-width': big ? 4 : 2, 'stroke-linecap':'round'}, $('ticks'));
+  }
+  for (let h = 1; h <= 12; h++) {
+    const [x,y] = polar(h*30, 132);
+    const t = el('text', {x, y, class:'num-h', 'text-anchor':'middle', 'dominant-baseline':'central'}, $('hourNums'));
+    t.textContent = h;
+  }
+  for (let m = 0; m < 60; m += 5) {
+    const [x,y] = polar(m*6, 206);
+    const t = el('text', {x, y, class:'num-m', 'text-anchor':'middle', 'dominant-baseline':'central'}, $('minNums'));
+    t.textContent = m === 0 ? '00' : m;
+  }
+
+  // ---------- Russian words ----------
+  const ORD_GEN = ['','первого','второго','третьего','четвёртого','пятого','шестого','седьмого','восьмого','девятого','десятого','одиннадцатого','двенадцатого'];
+  const CARD = ['','час','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать'];
+  const ONES_F = ['','одна','две','три','четыре','пять','шесть','семь','восемь','девять'];
+  const TEENS = ['десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
+  const ONES_GEN = ['','одной','двух','трёх','четырёх','пяти','шести','семи','восьми','девяти'];
+  const TEENS_GEN = ['десяти','одиннадцати','двенадцати','тринадцати','четырнадцати','пятнадцати','шестнадцати','семнадцати','восемнадцати','девятнадцати'];
+  const TENS = {20:'двадцать',30:'тридцать',40:'сорок',50:'пятьдесят'};
+  const plural = (n, one, few, many) => {
+    const a = n % 100, b = n % 10;
+    if (a >= 11 && a <= 14) return many;
+    if (b === 1) return one;
+    if (b >= 2 && b <= 4) return few;
+    return many;
+  };
+  const numF = n => n < 10 ? ONES_F[n] : n < 20 ? TEENS[n-10] : TENS[n - n%10] + (n%10 ? ' ' + ONES_F[n%10] : '');
+  const numGen = n => n < 10 ? ONES_GEN[n] : n < 20 ? TEENS_GEN[n-10] : 'двадцати' + (n%10 ? ' ' + ONES_GEN[n%10] : '');
+  const hourWord = h => h === 1 ? 'час' : (CARD[h] + ' ' + plural(h,'час','часа','часов'));
+
+  // Spoken (conversational) form, e.g. «без четверти четыре»
+  function sayWords(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    const next = h % 12 + 1;
+    if (m === 0) return h === 1 ? 'ровно час' : `ровно ${hourWord(h)}`;
+    if (m === 30) return `половина ${ORD_GEN[next]}`;
+    if (m === 15) return `четверть ${ORD_GEN[next]}`;
+    if (m === 45) return `без четверти ${CARD[next]}`;
+    if (m < 30) return `${numF(m)} ${plural(m,'минута','минуты','минут')} ${ORD_GEN[next]}`;
+    const r = 60 - m;
+    const unit = r % 5 === 0 ? '' : ' ' + (r % 10 === 1 && r !== 11 ? 'минуты' : 'минут');
+    return `без ${numGen(r)}${unit} ${CARD[next]}`;
+  }
+  // Formal form, e.g. «3 часа 45 минут»
+  function formalWords(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    const hs = `${h} ${plural(h,'час','часа','часов')}`;
+    return m === 0 ? hs : `${hs} ${m} ${plural(m,'минута','минуты','минут')}`;
+  }
+  const fmt = total => {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    return [String(h), String(m).padStart(2, '0')];
+  };
+  const fmtStr = t => fmt(t).join(':');
+
+  // ---------- State ----------
+  const LEVELS = [
+    {pool: [0], snap: 5},
+    {pool: [0, 30], snap: 5},
+    {pool: [0, 15, 30, 45], snap: 5},
+    {pool: [0,5,10,15,20,25,30,35,40,45,50,55], snap: 5},
+    {pool: null, snap: 1},
+  ];
+  let level = +(localStorage.getItem('clock.level') ?? 3);
+  let mode = 'free';
+  let raw = 3 * 60;          // minutes since 12:00, continuous while dragging
+  let locked = false;
+  let target = 0;
+  let score = {set: 0, read: 0, streak: 0};
+  try { Object.assign(score, JSON.parse(localStorage.getItem('clock.score') || '{}')); } catch (e) {}
+
+  const snapOf = () => LEVELS[level].snap;
+  const value = () => (((Math.round(raw / snapOf()) * snapOf()) % 720) + 720) % 720;
+
+  function render() {
+    const v = mode === 'free' || mode === 'set' ? value() : target;
+    const exact = dragging ? raw : v;
+    const mAng = ((exact % 60) + 60) % 60 * 6;
+    const hAng = ((exact * 0.5) % 360 + 360) % 360;
+    $('minHand').setAttribute('transform', `rotate(${mAng})`);
+    $('hourHand').setAttribute('transform', `rotate(${hAng})`);
+    // minute sector
+    const showSector = $('tSector').checked && mAng > 0.5;
+    if (showSector) {
+      const [x, y] = polar(mAng, 178);
+      $('sector').setAttribute('d', `M0 0 L0 -178 A178 178 0 ${mAng > 180 ? 1 : 0} 1 ${x} ${y} Z`);
+    } else $('sector').setAttribute('d', '');
+    if (mode === 'free') {
+      const [hh, mm] = fmt(v);
+      $('digital').innerHTML = `<span class="hh">${hh}</span>:<span class="mm">${mm}</span>`;
+      $('words').textContent = cap(sayWords(v));
+      $('words2').textContent = formalWords(v);
+    }
+  }
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+
+  // ---------- Dragging ----------
+  let dragging = null, lastAng = 0;
+  function pointAngle(ev) {
+    const pt = svg.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return {ang: (Math.atan2(p.x, -p.y) * 180 / Math.PI + 360) % 360, dist: Math.hypot(p.x, p.y)};
+  }
+  const wrap = (d, half) => ((d + half) % (2*half) + 2*half) % (2*half) - half;
+
+  svg.addEventListener('pointerdown', ev => {
+    if (locked) return;
+    const {ang, dist} = pointAngle(ev);
+    if (dist > 215) return;
+    const handEl = ev.target.closest('.hand');
+    dragging = handEl ? handEl.dataset.hand : (dist < 110 ? 'h' : 'm');
+    raw = value();
+    lastAng = ang;
+    svg.setPointerCapture(ev.pointerId);
+    $('stage').classList.add('dragging');
+    moveTo(ang);
+    ev.preventDefault();
+  });
+  svg.addEventListener('pointermove', ev => {
+    if (!dragging) return;
+    moveTo(pointAngle(ev).ang);
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = null;
+    raw = value();
+    $('stage').classList.remove('dragging');
+    render();
+    tick();
+    if (mode === 'set') { $('msgSet').textContent = ''; }
+  };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
+
+  let lastTickVal = null;
+  function moveTo(ang) {
+    const d = wrap(ang - lastAng, 180);
+    lastAng = ang;
+    // Minute hand: 360° = 60 min. Hour hand: 360° = 720 min. Gears keep the other hand in step.
+    raw += dragging === 'm' ? d / 6 : d * 2;
+    raw = ((raw % 720) + 720) % 720;
+    render();
+    const v = value();
+    if (v !== lastTickVal) { lastTickVal = v; tick(true); }
+  }
+
+  // ---------- Sound ----------
+  let ac;
+  function beep(freq, dur, type = 'sine', vol = .08, when = 0) {
+    if (!$('tSound').checked) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = freq;
+      const t = ac.currentTime + when;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(ac.destination);
+      o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const tick = soft => beep(soft ? 1800 : 1200, .03, 'square', soft ? .015 : .03);
+  const yay = () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .09, i * .09)); };
+  const oops = () => { beep(220, .25, 'sawtooth', .05); beep(180, .3, 'sawtooth', .05, .15); };
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU'; u.rate = .9;
+    const ru = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ru'));
+    if (ru) u.voice = ru;
+    speechSynthesis.speak(u);
+  }
+
+  function celebrate() {
+    const r = $('stage').getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const items = ['⭐','🌟','✨','🎉','💛'];
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('div');
+      s.className = 'burst';
+      s.textContent = items[i % items.length];
+      const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 120;
+      s.style.left = cx + 'px'; s.style.top = cy + 'px';
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1200);
+    }
+    yay();
+  }
+  function wiggle() {
+    const s = $('stage');
+    s.classList.remove('wiggle'); void s.offsetWidth; s.classList.add('wiggle');
+    oops();
+  }
+
+  // ---------- Tasks ----------
+  function randomTime(avoid) {
+    const pool = LEVELS[level].pool;
+    let t;
+    do {
+      const h = 1 + Math.floor(Math.random() * 12);
+      const m = pool ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * 60);
+      t = (h % 12) * 60 + m;
+    } while (t === avoid);
+    return t;
+  }
+  const saveScore = () => localStorage.setItem('clock.score', JSON.stringify(score));
+  const stars = n => n ? `⭐ ${n}` + (score.streak >= 3 ? `  · подряд: ${score.streak} 🔥` : '') : '';
+
+  function newSetTask() {
+    target = randomTime(target);
+    $('setTarget').innerHTML = `<span style="color:var(--hour)">${fmt(target)[0]}</span>:<span style="color:var(--minute)">${fmt(target)[1]}</span>`;
+    $('setTargetWords').textContent = sayWords(target);
+    $('msgSet').textContent = ''; $('msgSet').className = 'msg';
+    $('scoreSet').textContent = stars(score.set);
+  }
+  function checkSet() {
+    const v = value();
+    const msg = $('msgSet');
+    if (v === target) {
+      score.set++; score.streak++; saveScore();
+      msg.textContent = 'Правильно! Молодец! 🎉'; msg.className = 'msg good';
+      $('scoreSet').textContent = stars(score.set);
+      celebrate();
+      setTimeout(() => { if (mode === 'set') newSetTask(); }, 1600);
+      return;
+    }
+    score.streak = 0; saveScore();
+    const tm = target % 60, vm = v % 60;
+    const th = Math.floor(target / 60) % 12 || 12;
+    let hint;
+    if (tm !== vm) {
+      hint = tm === 0 ? 'Синяя (минутная) стрелка должна смотреть прямо вверх, на 12.'
+        : tm % 5 === 0 ? `Синяя (минутная) стрелка должна показывать на ${tm / 5} — это ${tm} ${plural(tm,'минута','минуты','минут')}.`
+        : `Синяя (минутная) стрелка должна стоять на ${tm}-й минутке.`;
+    } else {
+      hint = tm === 0 ? `Красная (часовая) стрелка должна показывать на ${th}.`
+        : `Красная (часовая) стрелка должна быть между ${th} и ${th % 12 + 1}.`;
+    }
+    msg.textContent = `Сейчас ${fmtStr(v)}. ${hint}`; msg.className = 'msg bad';
+    wiggle();
+  }
+
+  let answered = false;
+  function newReadTask() {
+    target = randomTime(target);
+    answered = false;
+    raw = target;
+    const opts = new Set([target]);
+    const h = Math.floor(target / 60), m = target % 60;
+    const cands = [
+      ((h + 1) % 12) * 60 + m,                       // hour read one too far
+      ((h + 11) % 12) * 60 + m,                      // hour read one too early
+      ((m / 5 | 0) % 12) * 60 + ((h % 12) * 5) % 60, // hands swapped
+      h * 60 + (m + 30) % 60,                        // minute half-turn off
+    ];
+    const pool = LEVELS[level].pool;
+    while (opts.size < 4) {
+      const c = cands.length ? cands.splice(Math.floor(Math.random() * cands.length), 1)[0] : randomTime(-1);
+      if (pool && !pool.includes(c % 60) && cands.length) continue;
+      opts.add(((c % 720) + 720) % 720);
+    }
+    const arr = [...opts].sort(() => Math.random() - .5);
+    const box = $('opts'); box.innerHTML = '';
+    for (const t of arr) {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = fmtStr(t);
+      b.onclick = () => pickRead(b, t);
+      box.appendChild(b);
+    }
+    $('msgRead').textContent = ''; $('msgRead').className = 'msg';
+    $('btnNextRead').classList.add('hidden');
+    $('scoreRead').textContent = stars(score.read);
+    render();
+  }
+  function pickRead(b, t) {
+    if (answered) return;
+    if (t === target) {
+      answered = true;
+      b.classList.add('right');
+      score.read++; score.streak++; saveScore();
+      $('msgRead').textContent = `Верно! ${cap(sayWords(target))}.`; $('msgRead').className = 'msg good';
+      $('scoreRead').textContent = stars(score.read);
+      $('btnNextRead').classList.remove('hidden');
+      celebrate();
+      speak(sayWords(target));
+    } else {
+      b.classList.add('wrong'); b.disabled = true;
+      score.streak = 0; saveScore();
+      $('msgRead').textContent = 'Почти! Посмотри ещё раз: сначала на короткую красную стрелку, потом на длинную синюю.';
+      $('msgRead').className = 'msg bad';
+      wiggle();
+    }
+  }
+
+  // ---------- Modes & controls ----------
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m));
+    $('panelFree').classList.toggle('hidden', m !== 'free');
+    $('panelSet').classList.toggle('hidden', m !== 'set');
+    $('panelRead').classList.toggle('hidden', m !== 'read');
+    locked = m === 'read';
+    $('stage').classList.toggle('lock', locked);
+    if (m === 'set') { raw = 0; newSetTask(); }
+    if (m === 'read') newReadTask();
+    render();
+  }
+  function setLevel(l) {
+    level = l;
+    localStorage.setItem('clock.level', l);
+    document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === l));
+    raw = value();
+    if (mode === 'set') newSetTask();
+    if (mode === 'read') newReadTask();
+    render();
+  }
+
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  document.querySelectorAll('#levels button').forEach(b => b.onclick = () => setLevel(+b.dataset.level));
+  $('btnSay').onclick = () => speak(sayWords(value()));
+  $('btnSaySet').onclick = () => speak(sayWords(target));
+  $('btnNow').onclick = () => { const d = new Date(); raw = (d.getHours() % 12) * 60 + d.getMinutes(); if (snapOf() > 1) setLevel(4); render(); };
+  $('btnRand').onclick = () => { raw = randomTime(value()); render(); };
+  $('btnCheck').onclick = checkSet;
+  $('btnNextSet').onclick = newSetTask;
+  $('btnNextRead').onclick = newReadTask;
+  $('tMin').onchange = () => $('minNums').style.display = $('tMin').checked ? '' : 'none';
+  $('tSector').onchange = render;
+
+  setLevel(level);
+  render();
+})();
+</script>
+</body>
+</html>
