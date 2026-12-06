@@ -136,7 +136,6 @@
   <div class="words" id="words"></div>
   <div class="words2" id="words2"></div>
   <div class="row">
-    <button class="btn" id="btnSay" data-t="say">🔊 Скажи</button>
     <button class="btn" id="btnNow" data-t="now">Сейчас</button>
     <button class="btn" id="btnRand" data-t="rand">Случайно</button>
   </div>
@@ -147,7 +146,6 @@
 <div class="panel hidden" id="panelSet">
   <div class="task"><span data-t="setTask">Поставь стрелки на</span><span class="target" id="setTarget"></span><span class="words2" id="setTargetWords"></span></div>
   <div class="row">
-    <button class="btn" id="btnSaySet">🔊</button>
     <button class="btn primary" id="btnCheck" data-t="check">Проверить</button>
     <button class="btn" id="btnNextSet" data-t="other">Другое</button>
   </div>
@@ -167,7 +165,6 @@
 <div class="toggles">
   <label><input type="checkbox" id="tMin" checked> <span data-t="tMin">Минуты по краю</span></label>
   <label><input type="checkbox" id="tSector" checked> <span data-t="tSector">Закрашивать минуты</span></label>
-  <label><input type="checkbox" id="tSound" checked> <span data-t="tSound">Звук</span></label>
 </div>
 
 <script>
@@ -334,11 +331,11 @@
       title: 'Учимся узнавать <span class="h">вре</span><span class="m">мя</span>',
       tabFree: 'Играть', tabSet: 'Поставь время', tabRead: 'Который час?',
       lv0: 'Ровно', lv1: 'Половины', lv2: 'Четверти', lv3: 'По 5 минут', lv4: 'Любые',
-      say: '🔊 Скажи', now: 'Сейчас', rand: 'Случайно',
+      now: 'Сейчас', rand: 'Случайно',
       legend: '<b class="h">Красная</b> короткая стрелка — часы, <b class="m">синяя</b> длинная — минуты',
       setTask: 'Поставь стрелки на', check: 'Проверить', other: 'Другое',
       readTask: 'Сколько времени показывают часы?', next: 'Дальше →',
-      tMin: 'Минуты по краю', tSector: 'Закрашивать минуты', tSound: 'Звук',
+      tMin: 'Минуты по краю', tSector: 'Закрашивать минуты',
       clockLabel: 'Часы со стрелками',
       streak: 'подряд', right: 'Правильно! Молодец! 🎉', yes: 'Верно!',
       almost: 'Почти! Посмотри ещё раз: сначала на короткую красную стрелку, потом на длинную синюю.',
@@ -348,18 +345,18 @@
       mTick: m => `Синяя (минутная) стрелка должна стоять на ${m}-й минутке.`,
       hAt: h => `Красная (часовая) стрелка должна показывать на ${h}.`,
       hBetween: (a, b) => `Красная (часовая) стрелка должна быть между ${a} и ${b}.`,
-      say1: sayRu, say2: formalRu, voice: 'ru-RU',
+      say1: sayRu, say2: formalRu,
     },
     en: {
       docTitle: 'Clock Trainer',
       title: 'Learn to tell the <span class="h">ti</span><span class="m">me</span>',
       tabFree: 'Play', tabSet: 'Set the time', tabRead: 'What time is it?',
       lv0: "O'clock", lv1: 'Half past', lv2: 'Quarters', lv3: '5 minutes', lv4: 'Any minute',
-      say: '🔊 Say it', now: 'Now', rand: 'Random',
+      now: 'Now', rand: 'Random',
       legend: 'The short <b class="h">red</b> hand shows hours, the long <b class="m">blue</b> hand shows minutes',
       setTask: 'Move the hands to', check: 'Check', other: 'Another',
       readTask: 'What time does the clock show?', next: 'Next →',
-      tMin: 'Minutes around the edge', tSector: 'Shade the minutes', tSound: 'Sound',
+      tMin: 'Minutes around the edge', tSector: 'Shade the minutes',
       clockLabel: 'Clock with hands',
       streak: 'in a row', right: 'Correct! Well done! 🎉', yes: 'Right!',
       almost: 'Almost! Look again: first at the short red hand, then at the long blue one.',
@@ -369,18 +366,18 @@
       mTick: m => `The blue (minute) hand should be on minute mark ${m}.`,
       hAt: h => `The red (hour) hand should point at ${h}.`,
       hBetween: (a, b) => `The red (hour) hand should be between ${a} and ${b}.`,
-      say1: sayEn, say2: formalEn, voice: 'en-US',
+      say1: sayEn, say2: formalEn,
     },
     hu: {
       docTitle: 'Óra-gyakorló',
       title: 'Mennyi az <span class="h">id</span><span class="m">ő</span>?',
       tabFree: 'Játék', tabSet: 'Állítsd be', tabRead: 'Hány óra van?',
       lv0: 'Egész órák', lv1: 'Fél órák', lv2: 'Negyedek', lv3: '5 percenként', lv4: 'Bármely perc',
-      say: '🔊 Mondd', now: 'Most', rand: 'Véletlen',
+      now: 'Most', rand: 'Véletlen',
       legend: 'A rövid <b class="h">piros</b> mutató az órát, a hosszú <b class="m">kék</b> a percet mutatja',
       setTask: 'Állítsd a mutatókat erre:', check: 'Ellenőrzés', other: 'Másikat',
       readTask: 'Hány órát mutat az óra?', next: 'Tovább →',
-      tMin: 'Percek a szélén', tSector: 'Percek színezése', tSound: 'Hang',
+      tMin: 'Percek a szélén', tSector: 'Percek színezése',
       clockLabel: 'Óra mutatókkal',
       streak: 'egymás után', right: 'Helyes! Ügyes vagy! 🎉', yes: 'Jó!',
       almost: 'Majdnem! Nézd meg újra: először a rövid piros mutatót, aztán a hosszú kéket.',
@@ -390,18 +387,18 @@
       mTick: m => `A kék (perc)mutató ${huArt(m)} ${m}. percnél álljon.`,
       hAt: h => `A piros (óra)mutató ${huTo(h)} mutasson.`,
       hBetween: (a, b) => `A piros (óra)mutató ${huIs(a)} és ${huIs(b)} között legyen.`,
-      say1: sayHu, say2: formalHu, voice: 'hu-HU',
+      say1: sayHu, say2: formalHu,
     },
     es: {
       docTitle: 'Reloj para aprender',
       title: 'Aprende a leer la <span class="h">ho</span><span class="m">ra</span>',
       tabFree: 'Jugar', tabSet: 'Pon la hora', tabRead: '¿Qué hora es?',
       lv0: 'En punto', lv1: 'Y media', lv2: 'Cuartos', lv3: 'De 5 en 5', lv4: 'Cualquier minuto',
-      say: '🔊 Dilo', now: 'Ahora', rand: 'Al azar',
+      now: 'Ahora', rand: 'Al azar',
       legend: 'La aguja corta <b class="h">roja</b> marca las horas; la larga <b class="m">azul</b>, los minutos',
       setTask: 'Mueve las agujas a', check: 'Comprobar', other: 'Otra',
       readTask: '¿Qué hora marca el reloj?', next: 'Siguiente →',
-      tMin: 'Minutos en el borde', tSector: 'Colorear los minutos', tSound: 'Sonido',
+      tMin: 'Minutos en el borde', tSector: 'Colorear los minutos',
       clockLabel: 'Reloj con agujas',
       streak: 'seguidas', right: '¡Correcto! ¡Muy bien! 🎉', yes: '¡Sí!',
       almost: '¡Casi! Mira otra vez: primero la aguja corta roja y luego la larga azul.',
@@ -411,18 +408,18 @@
       mTick: m => `La aguja azul (minutero) debe estar en la rayita del minuto ${m}.`,
       hAt: h => `La aguja roja (horario) debe apuntar al ${h}.`,
       hBetween: (a, b) => `La aguja roja (horario) debe estar entre el ${a} y el ${b}.`,
-      say1: sayEs, say2: formalEs, voice: 'es-ES',
+      say1: sayEs, say2: formalEs,
     },
     ko: {
       docTitle: '시계 연습',
       title: '<span class="h">시</span><span class="m">계</span> 보는 법 배우기',
       tabFree: '놀이', tabSet: '시간 맞추기', tabRead: '몇 시예요?',
       lv0: '정각', lv1: '30분', lv2: '15분 단위', lv3: '5분 단위', lv4: '1분 단위',
-      say: '🔊 읽어 줘', now: '지금', rand: '아무 시간',
+      now: '지금', rand: '아무 시간',
       legend: '짧은 <b class="h">빨간</b> 바늘은 시, 긴 <b class="m">파란</b> 바늘은 분을 가리켜요',
       setTask: '바늘을 이 시간에 맞춰 보세요', check: '확인', other: '다른 문제',
       readTask: '시계가 몇 시를 가리키나요?', next: '다음 →',
-      tMin: '가장자리 분 숫자', tSector: '지난 분 색칠', tSound: '소리',
+      tMin: '가장자리 분 숫자', tSector: '지난 분 색칠',
       clockLabel: '바늘이 있는 시계',
       streak: '연속', right: '정답! 잘했어요! 🎉', yes: '맞아요!',
       almost: '아깝다! 다시 보세요: 먼저 짧은 빨간 바늘, 그다음 긴 파란 바늘.',
@@ -432,7 +429,7 @@
       mTick: m => `파란 바늘(분침)은 ${m}분 눈금에 있어야 해요.`,
       hAt: h => `빨간 바늘(시침)은 숫자 ${h}에 있어야 해요.`,
       hBetween: (a, b) => `빨간 바늘(시침)은 ${a}~${b} 사이에 있어야 해요.`,
-      say1: sayKo, say2: formalKo, voice: 'ko-KR',
+      say1: sayKo, say2: formalKo,
     },
   };
   const store = {
@@ -526,13 +523,11 @@
     raw = value();
     $('stage').classList.remove('dragging');
     render();
-    tick();
     if (mode === 'set') { $('msgSet').textContent = ''; }
   };
   svg.addEventListener('pointerup', endDrag);
   svg.addEventListener('pointercancel', endDrag);
 
-  let lastTickVal = null;
   function moveTo(ang) {
     const d = wrap(ang - lastAng, 180);
     lastAng = ang;
@@ -541,37 +536,6 @@
     raw = ((raw % 720) + 720) % 720;
     render();
     const v = value();
-    if (v !== lastTickVal) { lastTickVal = v; tick(true); }
-  }
-
-  // ---------- Sound ----------
-  let ac;
-  function beep(freq, dur, type = 'sine', vol = .08, when = 0) {
-    if (!$('tSound').checked) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.type = type; o.frequency.value = freq;
-      const t = ac.currentTime + when;
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(ac.destination);
-      o.start(t); o.stop(t + dur);
-    } catch (e) {}
-  }
-  const tick = soft => beep(soft ? 1800 : 1200, .03, 'square', soft ? .015 : .03);
-  const yay = () => { [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .09, i * .09)); };
-  const oops = () => { beep(220, .25, 'sawtooth', .05); beep(180, .3, 'sawtooth', .05, .15); };
-
-  function speak(text) {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = L().voice; u.rate = .9;
-    const pre = lang;
-    const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(pre));
-    if (voice) u.voice = voice;
-    speechSynthesis.speak(u);
   }
 
   function celebrate() {
@@ -589,12 +553,10 @@
       document.body.appendChild(s);
       setTimeout(() => s.remove(), 1200);
     }
-    yay();
   }
   function wiggle() {
     const s = $('stage');
     s.classList.remove('wiggle'); void s.offsetWidth; s.classList.add('wiggle');
-    oops();
   }
 
   // ---------- Tasks ----------
@@ -685,7 +647,6 @@
       $('scoreRead').textContent = stars(score.read);
       $('btnNextRead').classList.remove('hidden');
       celebrate();
-      speak(sayWords(target));
     } else {
       b.classList.add('wrong'); b.disabled = true;
       score.streak = 0; saveScore();
@@ -744,8 +705,6 @@
 
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   document.querySelectorAll('#levels button').forEach(b => b.onclick = () => setLevel(+b.dataset.level));
-  $('btnSay').onclick = () => speak(sayWords(value()));
-  $('btnSaySet').onclick = () => speak(sayWords(target));
   $('btnNow').onclick = () => { const d = new Date(); raw = (d.getHours() % 12) * 60 + d.getMinutes(); if (snapOf() > 1) setLevel(4); render(); };
   $('btnRand').onclick = () => { raw = randomTime(value()); render(); };
   $('btnCheck').onclick = checkSet;
