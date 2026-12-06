@@ -22,6 +22,11 @@
     padding:max(12px,env(safe-area-inset-top)) 12px 24px}
   h1{font-weight:900;font-size:1.6rem;margin:4px 0 10px;letter-spacing:.01em}
   h1 .h{color:var(--hour)} h1 .m{color:var(--minute)}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+  .lang{display:flex;background:#fbe7c4;border-radius:999px;padding:4px}
+  .lang button{border:0;background:transparent;font:inherit;font-weight:900;font-size:.85rem;color:var(--muted);
+    padding:6px 11px;border-radius:999px;cursor:pointer;min-height:32px}
+  .lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e9c98f}
 
   .tabs{display:flex;gap:6px;background:#fbe7c4;padding:5px;border-radius:999px;flex-wrap:wrap;justify-content:center}
   .tabs button{border:0;background:transparent;font:inherit;font-weight:800;color:var(--ink);white-space:nowrap;
@@ -77,20 +82,23 @@
 </style>
 </head>
 <body>
-<h1>Учимся узнавать <span class="h">вре</span><span class="m">мя</span></h1>
+<div class="top">
+<h1 data-t="title">Учимся узнавать <span class="h">вре</span><span class="m">мя</span></h1>
+<div class="lang" aria-label="Language"><button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button></div>
+</div>
 
 <div class="tabs" role="tablist">
-  <button role="tab" data-mode="free" aria-selected="true">Играть</button>
-  <button role="tab" data-mode="set" aria-selected="false">Поставь время</button>
-  <button role="tab" data-mode="read" aria-selected="false">Который час?</button>
+  <button role="tab" data-mode="free" aria-selected="true" data-t="tabFree">Играть</button>
+  <button role="tab" data-mode="set" aria-selected="false" data-t="tabSet">Поставь время</button>
+  <button role="tab" data-mode="read" aria-selected="false" data-t="tabRead">Который час?</button>
 </div>
 
 <div class="levels" id="levels">
-  <button data-level="0" aria-pressed="false">Ровно</button>
-  <button data-level="1" aria-pressed="false">Половины</button>
-  <button data-level="2" aria-pressed="false">Четверти</button>
-  <button data-level="3" aria-pressed="true">По 5 минут</button>
-  <button data-level="4" aria-pressed="false">Любые</button>
+  <button data-level="0" aria-pressed="false" data-t="lv0">Ровно</button>
+  <button data-level="1" aria-pressed="false" data-t="lv1">Половины</button>
+  <button data-level="2" aria-pressed="false" data-t="lv2">Четверти</button>
+  <button data-level="3" aria-pressed="true" data-t="lv3">По 5 минут</button>
+  <button data-level="4" aria-pressed="false" data-t="lv4">Любые</button>
 </div>
 
 <div class="stage" id="stage">
@@ -128,20 +136,20 @@
   <div class="words" id="words"></div>
   <div class="words2" id="words2"></div>
   <div class="row">
-    <button class="btn" id="btnSay">🔊 Скажи</button>
-    <button class="btn" id="btnNow">Сейчас</button>
-    <button class="btn" id="btnRand">Случайно</button>
+    <button class="btn" id="btnSay" data-t="say">🔊 Скажи</button>
+    <button class="btn" id="btnNow" data-t="now">Сейчас</button>
+    <button class="btn" id="btnRand" data-t="rand">Случайно</button>
   </div>
-  <div class="legend"><b class="h">Красная</b> короткая стрелка — часы, <b class="m">синяя</b> длинная — минуты</div>
+  <div class="legend" data-t="legend"><b class="h">Красная</b> короткая стрелка — часы, <b class="m">синяя</b> длинная — минуты</div>
 </div>
 
 <!-- Set-the-time mode -->
 <div class="panel hidden" id="panelSet">
-  <div class="task">Поставь стрелки на<span class="target" id="setTarget"></span><span class="words2" id="setTargetWords"></span></div>
+  <div class="task"><span data-t="setTask">Поставь стрелки на</span><span class="target" id="setTarget"></span><span class="words2" id="setTargetWords"></span></div>
   <div class="row">
     <button class="btn" id="btnSaySet">🔊</button>
-    <button class="btn primary" id="btnCheck">Проверить</button>
-    <button class="btn" id="btnNextSet">Другое</button>
+    <button class="btn primary" id="btnCheck" data-t="check">Проверить</button>
+    <button class="btn" id="btnNextSet" data-t="other">Другое</button>
   </div>
   <div class="msg" id="msgSet"></div>
   <div class="score" id="scoreSet"></div>
@@ -149,17 +157,17 @@
 
 <!-- Read-the-time mode -->
 <div class="panel hidden" id="panelRead">
-  <div class="task">Сколько времени показывают часы?</div>
+  <div class="task" data-t="readTask">Сколько времени показывают часы?</div>
   <div class="opts" id="opts"></div>
   <div class="msg" id="msgRead"></div>
-  <div class="row"><button class="btn primary hidden" id="btnNextRead">Дальше →</button></div>
+  <div class="row"><button class="btn primary hidden" id="btnNextRead" data-t="next">Дальше →</button></div>
   <div class="score" id="scoreRead"></div>
 </div>
 
 <div class="toggles">
-  <label><input type="checkbox" id="tMin" checked> Минуты по краю</label>
-  <label><input type="checkbox" id="tSector" checked> Закрашивать минуты</label>
-  <label><input type="checkbox" id="tSound" checked> Звук</label>
+  <label><input type="checkbox" id="tMin" checked> <span data-t="tMin">Минуты по краю</span></label>
+  <label><input type="checkbox" id="tSector" checked> <span data-t="tSector">Закрашивать минуты</span></label>
+  <label><input type="checkbox" id="tSound" checked> <span data-t="tSound">Звук</span></label>
 </div>
 
 <script>
@@ -212,7 +220,7 @@
   const hourWord = h => h === 1 ? 'час' : (CARD[h] + ' ' + plural(h,'час','часа','часов'));
 
   // Spoken (conversational) form, e.g. «без четверти четыре»
-  function sayWords(total) {
+  function sayRu(total) {
     const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
     const next = h % 12 + 1;
     if (m === 0) return h === 1 ? 'ровно час' : `ровно ${hourWord(h)}`;
@@ -225,11 +233,90 @@
     return `без ${numGen(r)}${unit} ${CARD[next]}`;
   }
   // Formal form, e.g. «3 часа 45 минут»
-  function formalWords(total) {
+  function formalRu(total) {
     const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
     const hs = `${h} ${plural(h,'час','часа','часов')}`;
     return m === 0 ? hs : `${hs} ${m} ${plural(m,'минута','минуты','минут')}`;
   }
+  // ---------- English words ----------
+  const EN = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve',
+    'thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const EN_T = {2:'twenty',3:'thirty',4:'forty',5:'fifty'};
+  const numEn = n => n < 20 ? EN[n] : EN_T[n / 10 | 0] + (n % 10 ? '-' + EN[n % 10] : '');
+  // Spoken form, e.g. "quarter to four", "five past three"
+  function sayEn(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    const next = h % 12 + 1;
+    if (m === 0) return `${EN[h]} o'clock`;
+    if (m === 15) return `quarter past ${EN[h]}`;
+    if (m === 30) return `half past ${EN[h]}`;
+    if (m === 45) return `quarter to ${EN[next]}`;
+    const n = m < 30 ? m : 60 - m;
+    const unit = n % 5 === 0 ? '' : n === 1 ? ' minute' : ' minutes';
+    return `${numEn(n)}${unit} ${m < 30 ? 'past ' + EN[h] : 'to ' + EN[next]}`;
+  }
+  // Digital form read aloud, e.g. "three forty-five", "three oh five"
+  function formalEn(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    return m === 0 ? `${EN[h]} o'clock` : `${EN[h]} ${m < 10 ? 'oh ' : ''}${numEn(m)}`;
+  }
+
+  // ---------- Interface text ----------
+  const UI = {
+    ru: {
+      docTitle: 'Часы-тренажёр',
+      title: 'Учимся узнавать <span class="h">вре</span><span class="m">мя</span>',
+      tabFree: 'Играть', tabSet: 'Поставь время', tabRead: 'Который час?',
+      lv0: 'Ровно', lv1: 'Половины', lv2: 'Четверти', lv3: 'По 5 минут', lv4: 'Любые',
+      say: '🔊 Скажи', now: 'Сейчас', rand: 'Случайно',
+      legend: '<b class="h">Красная</b> короткая стрелка — часы, <b class="m">синяя</b> длинная — минуты',
+      setTask: 'Поставь стрелки на', check: 'Проверить', other: 'Другое',
+      readTask: 'Сколько времени показывают часы?', next: 'Дальше →',
+      tMin: 'Минуты по краю', tSector: 'Закрашивать минуты', tSound: 'Звук',
+      clockLabel: 'Часы со стрелками',
+      streak: 'подряд', right: 'Правильно! Молодец! 🎉', yes: 'Верно!',
+      almost: 'Почти! Посмотри ещё раз: сначала на короткую красную стрелку, потом на длинную синюю.',
+      shows: t => `Сейчас ${t}.`,
+      mUp: 'Синяя (минутная) стрелка должна смотреть прямо вверх, на 12.',
+      mAt: m => `Синяя (минутная) стрелка должна показывать на ${m / 5} — это ${m} ${plural(m,'минута','минуты','минут')}.`,
+      mTick: m => `Синяя (минутная) стрелка должна стоять на ${m}-й минутке.`,
+      hAt: h => `Красная (часовая) стрелка должна показывать на ${h}.`,
+      hBetween: (a, b) => `Красная (часовая) стрелка должна быть между ${a} и ${b}.`,
+      say1: sayRu, say2: formalRu, voice: 'ru-RU',
+    },
+    en: {
+      docTitle: 'Clock Trainer',
+      title: 'Learn to tell the <span class="h">ti</span><span class="m">me</span>',
+      tabFree: 'Play', tabSet: 'Set the time', tabRead: 'What time is it?',
+      lv0: "O'clock", lv1: 'Half past', lv2: 'Quarters', lv3: '5 minutes', lv4: 'Any minute',
+      say: '🔊 Say it', now: 'Now', rand: 'Random',
+      legend: 'The short <b class="h">red</b> hand shows hours, the long <b class="m">blue</b> hand shows minutes',
+      setTask: 'Move the hands to', check: 'Check', other: 'Another',
+      readTask: 'What time does the clock show?', next: 'Next →',
+      tMin: 'Minutes around the edge', tSector: 'Shade the minutes', tSound: 'Sound',
+      clockLabel: 'Clock with hands',
+      streak: 'in a row', right: 'Correct! Well done! 🎉', yes: 'Right!',
+      almost: 'Almost! Look again: first at the short red hand, then at the long blue one.',
+      shows: t => `It shows ${t}.`,
+      mUp: 'The blue (minute) hand should point straight up, at 12.',
+      mAt: m => `The blue (minute) hand should point at ${m / 5} — that's ${m} minutes.`,
+      mTick: m => `The blue (minute) hand should be on minute mark ${m}.`,
+      hAt: h => `The red (hour) hand should point at ${h}.`,
+      hBetween: (a, b) => `The red (hour) hand should be between ${a} and ${b}.`,
+      say1: sayEn, say2: formalEn, voice: 'en-US',
+    },
+  };
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  };
+  const hashLang = location.hash.slice(1);
+  let lang = UI[hashLang] ? hashLang : store.get('clock.lang') || ((navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en');
+  if (!UI[lang]) lang = 'ru';
+  const L = () => UI[lang];
+  const sayWords = t => L().say1(t);
+  const formalWords = t => L().say2(t);
+
   const fmt = total => {
     const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
     return [String(h), String(m).padStart(2, '0')];
@@ -244,13 +331,13 @@
     {pool: [0,5,10,15,20,25,30,35,40,45,50,55], snap: 5},
     {pool: null, snap: 1},
   ];
-  let level = +(localStorage.getItem('clock.level') ?? 3);
+  let level = +(store.get('clock.level') ?? 3);
   let mode = 'free';
   let raw = 3 * 60;          // minutes since 12:00, continuous while dragging
   let locked = false;
   let target = 0;
   let score = {set: 0, read: 0, streak: 0};
-  try { Object.assign(score, JSON.parse(localStorage.getItem('clock.score') || '{}')); } catch (e) {}
+  try { Object.assign(score, JSON.parse(store.get('clock.score') || '{}')); } catch (e) {}
 
   const snapOf = () => LEVELS[level].snap;
   const value = () => (((Math.round(raw / snapOf()) * snapOf()) % 720) + 720) % 720;
@@ -351,9 +438,10 @@
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ru-RU'; u.rate = .9;
-    const ru = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('ru'));
-    if (ru) u.voice = ru;
+    u.lang = L().voice; u.rate = .9;
+    const pre = lang;
+    const voice = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(pre));
+    if (voice) u.voice = voice;
     speechSynthesis.speak(u);
   }
 
@@ -391,8 +479,8 @@
     } while (t === avoid);
     return t;
   }
-  const saveScore = () => localStorage.setItem('clock.score', JSON.stringify(score));
-  const stars = n => n ? `⭐ ${n}` + (score.streak >= 3 ? `  · подряд: ${score.streak} 🔥` : '') : '';
+  const saveScore = () => store.set('clock.score', JSON.stringify(score));
+  const stars = n => n ? `⭐ ${n}` + (score.streak >= 3 ? `  · ${L().streak}: ${score.streak} 🔥` : '') : '';
 
   function newSetTask() {
     target = randomTime(target);
@@ -406,7 +494,7 @@
     const msg = $('msgSet');
     if (v === target) {
       score.set++; score.streak++; saveScore();
-      msg.textContent = 'Правильно! Молодец! 🎉'; msg.className = 'msg good';
+      msg.textContent = L().right; msg.className = 'msg good';
       $('scoreSet').textContent = stars(score.set);
       celebrate();
       setTimeout(() => { if (mode === 'set') newSetTask(); }, 1600);
@@ -417,14 +505,11 @@
     const th = Math.floor(target / 60) % 12 || 12;
     let hint;
     if (tm !== vm) {
-      hint = tm === 0 ? 'Синяя (минутная) стрелка должна смотреть прямо вверх, на 12.'
-        : tm % 5 === 0 ? `Синяя (минутная) стрелка должна показывать на ${tm / 5} — это ${tm} ${plural(tm,'минута','минуты','минут')}.`
-        : `Синяя (минутная) стрелка должна стоять на ${tm}-й минутке.`;
+      hint = tm === 0 ? L().mUp : tm % 5 === 0 ? L().mAt(tm) : L().mTick(tm);
     } else {
-      hint = tm === 0 ? `Красная (часовая) стрелка должна показывать на ${th}.`
-        : `Красная (часовая) стрелка должна быть между ${th} и ${th % 12 + 1}.`;
+      hint = tm === 0 ? L().hAt(th) : L().hBetween(th, th % 12 + 1);
     }
-    msg.textContent = `Сейчас ${fmtStr(v)}. ${hint}`; msg.className = 'msg bad';
+    msg.textContent = `${L().shows(fmtStr(v))} ${hint}`; msg.className = 'msg bad';
     wiggle();
   }
 
@@ -467,7 +552,7 @@
       answered = true;
       b.classList.add('right');
       score.read++; score.streak++; saveScore();
-      $('msgRead').textContent = `Верно! ${cap(sayWords(target))}.`; $('msgRead').className = 'msg good';
+      $('msgRead').textContent = `${L().yes} ${cap(sayWords(target))}.`; $('msgRead').className = 'msg good';
       $('scoreRead').textContent = stars(score.read);
       $('btnNextRead').classList.remove('hidden');
       celebrate();
@@ -475,7 +560,7 @@
     } else {
       b.classList.add('wrong'); b.disabled = true;
       score.streak = 0; saveScore();
-      $('msgRead').textContent = 'Почти! Посмотри ещё раз: сначала на короткую красную стрелку, потом на длинную синюю.';
+      $('msgRead').textContent = L().almost;
       $('msgRead').className = 'msg bad';
       wiggle();
     }
@@ -496,13 +581,37 @@
   }
   function setLevel(l) {
     level = l;
-    localStorage.setItem('clock.level', l);
+    store.set('clock.level', l);
     document.querySelectorAll('#levels button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === l));
     raw = value();
     if (mode === 'set') newSetTask();
     if (mode === 'read') newReadTask();
     render();
   }
+
+  function setLang(l) {
+    lang = l;
+    store.set('clock.lang', l);
+    document.documentElement.lang = l;
+    document.title = L().docTitle;
+    svg.setAttribute('aria-label', L().clockLabel);
+    document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = L()[e.dataset.t]; });
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    try { if (location.hash !== '#' + l) history.replaceState(null, '', '#' + l); } catch (e) {}
+    // Refresh whatever text is on screen in the new language
+    if (mode === 'set') {
+      $('setTargetWords').textContent = sayWords(target);
+      $('msgSet').textContent = ''; $('scoreSet').textContent = stars(score.set);
+    }
+    if (mode === 'read') {
+      if (answered) $('msgRead').textContent = `${L().yes} ${cap(sayWords(target))}.`;
+      else $('msgRead').textContent = '';
+      $('scoreRead').textContent = stars(score.read);
+    }
+    render();
+  }
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (UI[h] && h !== lang) setLang(h); });
 
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   document.querySelectorAll('#levels button').forEach(b => b.onclick = () => setLevel(+b.dataset.level));
@@ -517,7 +626,7 @@
   $('tSector').onchange = render;
 
   setLevel(level);
-  render();
+  setLang(lang);
 })();
 </script>
 </body>
