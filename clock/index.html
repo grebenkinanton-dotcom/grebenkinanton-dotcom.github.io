@@ -23,7 +23,7 @@
   h1{font-weight:900;font-size:1.6rem;margin:4px 0 10px;letter-spacing:.01em}
   h1 .h{color:var(--hour)} h1 .m{color:var(--minute)}
   .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
-  .lang{display:flex;background:#fbe7c4;border-radius:999px;padding:4px}
+  .lang{display:flex;flex-wrap:wrap;justify-content:center;background:#fbe7c4;border-radius:999px;padding:4px}
   .lang button{border:0;background:transparent;font:inherit;font-weight:900;font-size:.85rem;color:var(--muted);
     padding:6px 11px;border-radius:999px;cursor:pointer;min-height:32px}
   .lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e9c98f}
@@ -84,7 +84,7 @@
 <body>
 <div class="top">
 <h1 data-t="title">Учимся узнавать <span class="h">вре</span><span class="m">мя</span></h1>
-<div class="lang" aria-label="Language"><button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button></div>
+<div class="lang" aria-label="Language"><button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="hu" aria-pressed="false">HU</button><button data-lang="es" aria-pressed="false">ES</button><button data-lang="ko" aria-pressed="false">한</button></div>
 </div>
 
 <div class="tabs" role="tablist">
@@ -261,6 +261,72 @@
     return m === 0 ? `${EN[h]} o'clock` : `${EN[h]} ${m < 10 ? 'oh ' : ''}${numEn(m)}`;
   }
 
+  // ---------- Spanish words ----------
+  const ES = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece',
+    'catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés',
+    'veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+  const numEs = n => n < 30 ? ES[n] : {3:'treinta',4:'cuarenta',5:'cincuenta'}[n / 10 | 0] + (n % 10 ? ' y ' + ES[n % 10] : '');
+  const hourEs = h => h === 1 ? 'la una' : 'las ' + ES[h];
+  const verbEs = h => h === 1 ? 'es' : 'son';
+  // e.g. «son las cuatro menos cuarto», «es la una y cinco»
+  function sayEs(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60, n = h % 12 + 1;
+    const at = x => `${verbEs(x)} ${hourEs(x)}`;
+    if (m === 0) return `${at(h)} en punto`;
+    if (m === 15) return `${at(h)} y cuarto`;
+    if (m === 30) return `${at(h)} y media`;
+    if (m === 45) return `${at(n)} menos cuarto`;
+    if (m < 35) return `${at(h)} y ${m === 1 ? 'un minuto' : numEs(m)}`;
+    const r = 60 - m;
+    return `${at(n)} menos ${r === 1 ? 'un minuto' : numEs(r)}`;
+  }
+  // Digital form read aloud: «las tres cuarenta y cinco», «las tres cero cinco»
+  function formalEs(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    return m === 0 ? `${hourEs(h)} en punto` : `${hourEs(h)} ${m < 10 ? 'cero ' : ''}${numEs(m)}`;
+  }
+
+  // ---------- Hungarian words ----------
+  const HU_S = ['','egy','kettő','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkettő']; // standalone
+  const HU_A = ['','egy','két','három','négy','öt','hat','hét','nyolc','kilenc','tíz','tizenegy','tizenkét'];     // before óra/perc
+  const numHu = n => n <= 12 ? HU_A[n] : n < 20 ? 'tizen' + HU_A[n % 10] : n === 20 ? 'húsz' : n < 30 ? 'huszon' + HU_A[n % 10]
+    : {3:'harminc',4:'negyven',5:'ötven'}[n / 10 | 0] + (n % 10 ? HU_A[n % 10] : '');
+  // Hungarian counts quarters toward the next hour: 3:15 «negyed négy», 3:30 «fél négy», 3:45 «háromnegyed négy»
+  function sayHu(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60, n = h % 12 + 1;
+    const Q = q => q === 0 ? HU_S[h] : q === 60 ? HU_S[n] : `${{15:'negyed',30:'fél',45:'háromnegyed'}[q]} ${HU_S[n]}`;
+    if (m === 0) return `${HU_A[h]} óra`;
+    if (m % 15 === 0) return Q(m);
+    const q = Math.floor(m / 15) * 15, off = m - q;
+    return off <= 7 ? `${HU_A[off]} perccel múlt ${Q(q)}` : `${HU_A[15 - off]} perc múlva ${Q(q + 15)}`;
+  }
+  function formalHu(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    return m === 0 ? `${HU_A[h]} óra` : `${HU_A[h]} óra ${numHu(m)} perc`;
+  }
+  // Number suffixes for «az 1-esre», «a 3-asra», «a 4-es és az 5-ös között»
+  const HU_SUF = ['', 'es','es','as','es','ös','os','es','as','es','es','es','es'];
+  const huArt = n => (n === 1 || n === 5 || (n >= 50 && n < 60)) ? 'az' : 'a';
+  const huTo = n => `${huArt(n)} ${n}-${HU_SUF[n]}${HU_SUF[n] === 'as' || HU_SUF[n] === 'os' ? 'ra' : 're'}`;
+  const huIs = n => `${huArt(n)} ${n}-${HU_SUF[n]}`;
+
+  // ---------- Korean words ----------
+  const KO_H = ['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두']; // native numbers for hours
+  const KO_D = ['','일','이','삼','사','오','육','칠','팔','구'];                       // Sino-Korean for minutes
+  const numKo = n => n < 10 ? KO_D[n] : ((n / 10 | 0) > 1 ? KO_D[n / 10 | 0] : '') + '십' + KO_D[n % 10];
+  // e.g. «세 시 반», «네 시 십오 분 전»
+  function sayKo(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60, n = h % 12 + 1;
+    if (m === 0) return `${KO_H[h]} 시 정각`;
+    if (m === 30) return `${KO_H[h]} 시 반`;
+    if (m >= 45) return `${KO_H[n]} 시 ${numKo(60 - m)} 분 전`;
+    return `${KO_H[h]} 시 ${numKo(m)} 분`;
+  }
+  function formalKo(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    return m === 0 ? `${h}시` : `${h}시 ${m}분`;
+  }
+
   // ---------- Interface text ----------
   const UI = {
     ru: {
@@ -305,14 +371,77 @@
       hBetween: (a, b) => `The red (hour) hand should be between ${a} and ${b}.`,
       say1: sayEn, say2: formalEn, voice: 'en-US',
     },
+    hu: {
+      docTitle: 'Óra-gyakorló',
+      title: 'Mennyi az <span class="h">id</span><span class="m">ő</span>?',
+      tabFree: 'Játék', tabSet: 'Állítsd be', tabRead: 'Hány óra van?',
+      lv0: 'Egész órák', lv1: 'Fél órák', lv2: 'Negyedek', lv3: '5 percenként', lv4: 'Bármely perc',
+      say: '🔊 Mondd', now: 'Most', rand: 'Véletlen',
+      legend: 'A rövid <b class="h">piros</b> mutató az órát, a hosszú <b class="m">kék</b> a percet mutatja',
+      setTask: 'Állítsd a mutatókat erre:', check: 'Ellenőrzés', other: 'Másikat',
+      readTask: 'Hány órát mutat az óra?', next: 'Tovább →',
+      tMin: 'Percek a szélén', tSector: 'Percek színezése', tSound: 'Hang',
+      clockLabel: 'Óra mutatókkal',
+      streak: 'egymás után', right: 'Helyes! Ügyes vagy! 🎉', yes: 'Jó!',
+      almost: 'Majdnem! Nézd meg újra: először a rövid piros mutatót, aztán a hosszú kéket.',
+      shows: t => `Most ${t} van.`,
+      mUp: 'A kék (perc)mutató egyenesen felfelé, a 12-esre mutasson.',
+      mAt: m => `A kék (perc)mutató ${huTo(m / 5)} mutasson — ez ${m} perc.`,
+      mTick: m => `A kék (perc)mutató ${huArt(m)} ${m}. percnél álljon.`,
+      hAt: h => `A piros (óra)mutató ${huTo(h)} mutasson.`,
+      hBetween: (a, b) => `A piros (óra)mutató ${huIs(a)} és ${huIs(b)} között legyen.`,
+      say1: sayHu, say2: formalHu, voice: 'hu-HU',
+    },
+    es: {
+      docTitle: 'Reloj para aprender',
+      title: 'Aprende a leer la <span class="h">ho</span><span class="m">ra</span>',
+      tabFree: 'Jugar', tabSet: 'Pon la hora', tabRead: '¿Qué hora es?',
+      lv0: 'En punto', lv1: 'Y media', lv2: 'Cuartos', lv3: 'De 5 en 5', lv4: 'Cualquier minuto',
+      say: '🔊 Dilo', now: 'Ahora', rand: 'Al azar',
+      legend: 'La aguja corta <b class="h">roja</b> marca las horas; la larga <b class="m">azul</b>, los minutos',
+      setTask: 'Mueve las agujas a', check: 'Comprobar', other: 'Otra',
+      readTask: '¿Qué hora marca el reloj?', next: 'Siguiente →',
+      tMin: 'Minutos en el borde', tSector: 'Colorear los minutos', tSound: 'Sonido',
+      clockLabel: 'Reloj con agujas',
+      streak: 'seguidas', right: '¡Correcto! ¡Muy bien! 🎉', yes: '¡Sí!',
+      almost: '¡Casi! Mira otra vez: primero la aguja corta roja y luego la larga azul.',
+      shows: t => `Ahora marca ${t.startsWith('1:') ? 'la' : 'las'} ${t}.`,
+      mUp: 'La aguja azul (minutero) debe apuntar hacia arriba, al 12.',
+      mAt: m => `La aguja azul (minutero) debe apuntar al ${m / 5}: son ${m} minutos.`,
+      mTick: m => `La aguja azul (minutero) debe estar en la rayita del minuto ${m}.`,
+      hAt: h => `La aguja roja (horario) debe apuntar al ${h}.`,
+      hBetween: (a, b) => `La aguja roja (horario) debe estar entre el ${a} y el ${b}.`,
+      say1: sayEs, say2: formalEs, voice: 'es-ES',
+    },
+    ko: {
+      docTitle: '시계 연습',
+      title: '<span class="h">시</span><span class="m">계</span> 보는 법 배우기',
+      tabFree: '놀이', tabSet: '시간 맞추기', tabRead: '몇 시예요?',
+      lv0: '정각', lv1: '30분', lv2: '15분 단위', lv3: '5분 단위', lv4: '1분 단위',
+      say: '🔊 읽어 줘', now: '지금', rand: '아무 시간',
+      legend: '짧은 <b class="h">빨간</b> 바늘은 시, 긴 <b class="m">파란</b> 바늘은 분을 가리켜요',
+      setTask: '바늘을 이 시간에 맞춰 보세요', check: '확인', other: '다른 문제',
+      readTask: '시계가 몇 시를 가리키나요?', next: '다음 →',
+      tMin: '가장자리 분 숫자', tSector: '지난 분 색칠', tSound: '소리',
+      clockLabel: '바늘이 있는 시계',
+      streak: '연속', right: '정답! 잘했어요! 🎉', yes: '맞아요!',
+      almost: '아깝다! 다시 보세요: 먼저 짧은 빨간 바늘, 그다음 긴 파란 바늘.',
+      shows: t => `지금 시계는 ${t}.`,
+      mUp: '파란 바늘(분침)은 위쪽 12를 가리켜야 해요.',
+      mAt: m => `파란 바늘(분침)은 숫자 ${m / 5}에 있어야 해요. ${m}분이에요.`,
+      mTick: m => `파란 바늘(분침)은 ${m}분 눈금에 있어야 해요.`,
+      hAt: h => `빨간 바늘(시침)은 숫자 ${h}에 있어야 해요.`,
+      hBetween: (a, b) => `빨간 바늘(시침)은 ${a}~${b} 사이에 있어야 해요.`,
+      say1: sayKo, say2: formalKo, voice: 'ko-KR',
+    },
   };
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   };
   const hashLang = location.hash.slice(1);
-  let lang = UI[hashLang] ? hashLang : store.get('clock.lang') || ((navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en');
-  if (!UI[lang]) lang = 'ru';
+  let lang = UI[hashLang] ? hashLang : store.get('clock.lang') || (navigator.language || '').toLowerCase().slice(0, 2);
+  if (!UI[lang]) lang = 'en';
   const L = () => UI[lang];
   const sayWords = t => L().say1(t);
   const formalWords = t => L().say2(t);
