@@ -176,7 +176,7 @@
 <main class="app">
 <div class="top">
 <h1 data-t="title">Учимся узнавать <span class="h">вре</span><span class="m">мя</span></h1>
-<div class="lang" aria-label="Language"><button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="hu" aria-pressed="false">HU</button><button data-lang="es" aria-pressed="false">ES</button><button data-lang="ko" aria-pressed="false">한</button></div>
+<div class="lang" aria-label="Language"><button data-lang="ru" aria-pressed="true">RU</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="hu" aria-pressed="false">HU</button><button data-lang="es" aria-pressed="false">ES</button><button data-lang="ro" aria-pressed="false">RO</button><button data-lang="ko" aria-pressed="false">한</button></div>
 </div>
 
 <div class="tabs" role="tablist">
@@ -401,6 +401,30 @@
   const huTo = n => `${huArt(n)} ${n}-${HU_SUF[n]}${HU_SUF[n] === 'as' || HU_SUF[n] === 'os' ? 'ra' : 're'}`;
   const huIs = n => `${huArt(n)} ${n}-${HU_SUF[n]}`;
 
+  // ---------- Romanian words ----------
+  const RO = ['zero','unu','două','trei','patru','cinci','șase','șapte','opt','nouă','zece','unsprezece','douăsprezece',
+    'treisprezece','paisprezece','cincisprezece','șaisprezece','șaptesprezece','optsprezece','nouăsprezece'];
+  const numRo = n => n < 20 ? RO[n] : {2:'douăzeci',3:'treizeci',4:'patruzeci',5:'cincizeci'}[n / 10 | 0] + (n % 10 ? ' și ' + RO[n % 10] : '');
+  // «un minut», «două minute», «douăzeci de minute»
+  const minRo = n => n === 1 ? 'un minut' : `${numRo(n)} ${n >= 20 ? 'de ' : ''}minute`;
+  // e.g. «este ora trei și un sfert», «este ora patru fără zece»
+  function sayRo(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60, n = h % 12 + 1;
+    const at = x => `este ora ${RO[x]}`;
+    if (m === 0) return `${at(h)} fix`;
+    if (m === 15) return `${at(h)} și un sfert`;
+    if (m === 30) return `${at(h)} și jumătate`;
+    if (m === 45) return `${at(n)} fără un sfert`;
+    if (m < 40) return `${at(h)} și ${m === 1 ? 'un minut' : numRo(m)}`;
+    const r = 60 - m;
+    return `${at(n)} fără ${r === 1 ? 'un minut' : numRo(r)}`;
+  }
+  // Full form: «ora trei și patruzeci și cinci de minute»
+  function formalRo(total) {
+    const h = Math.floor(total / 60) % 12 || 12, m = total % 60;
+    return m === 0 ? `ora ${RO[h]} fix` : `ora ${RO[h]} și ${minRo(m)}`;
+  }
+
   // ---------- Korean words ----------
   const KO_H = ['','한','두','세','네','다섯','여섯','일곱','여덟','아홉','열','열한','열두']; // native numbers for hours
   const KO_D = ['','일','이','삼','사','오','육','칠','팔','구'];                       // Sino-Korean for minutes
@@ -524,6 +548,27 @@
       hAt: h => `빨간 바늘(시침)은 숫자 ${h}에 있어야 해요.`,
       hBetween: (a, b) => `빨간 바늘(시침)은 ${a}~${b} 사이에 있어야 해요.`,
       say1: sayKo, say2: formalKo,
+    },
+    ro: {
+      docTitle: 'Ceasul de exersat',
+      title: 'Învățăm să citim <span class="h">cea</span><span class="m">sul</span>',
+      tabFree: 'Joacă', tabSet: 'Potrivește ora', tabRead: 'Cât e ceasul?',
+      lv0: 'Fix', lv1: 'Jumătăți', lv2: 'Sferturi', lv3: 'Din 5 în 5', lv4: 'Orice minut',
+      now: 'Acum', rand: 'La întâmplare',
+      legend: 'Acul scurt <b class="h">roșu</b> arată orele, cel lung <b class="m">albastru</b> arată minutele',
+      setTask: 'Mută acele la', check: 'Verifică', other: 'Alta',
+      readTask: 'Ce oră arată ceasul?', next: 'Mai departe →',
+      tMin: 'Minutele pe margine', tSector: 'Colorează minutele',
+      clockLabel: 'Ceas cu ace',
+      streak: 'la rând', right: 'Corect! Bravo! 🎉', yes: 'Da!',
+      almost: 'Aproape! Mai uită-te o dată: întâi la acul scurt roșu, apoi la cel lung albastru.',
+      shows: t => `Acum ceasul arată ${t}.`,
+      mUp: 'Acul albastru (minutarul) trebuie să arate drept în sus, spre 12.',
+      mAt: m => `Acul albastru (minutarul) trebuie să arate spre ${m / 5}: adică ${minRo(m)}.`,
+      mTick: m => `Acul albastru (minutarul) trebuie să stea la liniuța minutului ${m}.`,
+      hAt: h => `Acul roșu (orarul) trebuie să arate spre ${h}.`,
+      hBetween: (a, b) => `Acul roșu (orarul) trebuie să fie între ${a} și ${b}.`,
+      say1: sayRo, say2: formalRo,
     },
   };
   const store = {
